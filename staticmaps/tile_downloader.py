@@ -2,12 +2,12 @@
 
 # Copyright (c) 2020-2026 Florian Pigorsch & Contributors. All rights reserved. See /LICENSE for licensing information
 
+import hashlib
 import os
 import pathlib
 import typing
 
 import requests  # type: ignore
-import slugify  # type: ignore
 
 from .meta import GITHUB_URL, LIB_NAME, VERSION
 from .tile_provider import TileProvider
@@ -20,7 +20,6 @@ class TileDownloader:
 
     def __init__(self) -> None:
         self._user_agent = f"Mozilla/5.0+(compatible; {LIB_NAME}/{VERSION}; {GITHUB_URL})"
-        self._sanitized_name_cache: typing.Dict[str, str] = {}
 
     def set_user_agent(self, user_agent: str) -> None:
         """Set the user agent for the downloader
@@ -77,13 +76,7 @@ class TileDownloader:
         Returns:
             str: sanitized name
         """
-        if name in self._sanitized_name_cache:
-            return self._sanitized_name_cache[name]
-        sanitized = slugify.slugify(name)
-        if sanitized is None:
-            sanitized = "_"
-        self._sanitized_name_cache[name] = sanitized
-        return sanitized
+        return hashlib.sha256(name.encode("utf-8")).hexdigest()
 
     def cache_file_name(self, provider: TileProvider, cache_dir: str, zoom: int, x: int, y: int) -> str:
         """Return a cache file name

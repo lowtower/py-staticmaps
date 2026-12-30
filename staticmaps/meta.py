@@ -4,4 +4,4 @@
 
 GITHUB_URL = "https://github.com/flopp/py-staticmaps"
 LIB_NAME = "py-staticmaps"
-VERSION = "0.5.0"
+VERSION = "0.5.0+runalyze.1"
